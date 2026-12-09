@@ -15,8 +15,12 @@ pipeline {
         }
         stage('Deploy') {
             steps {
-                echo 'Deploy stage (local)'
-                sh 'docker images'
+                echo 'Pushing Docker image to DockerHub...'
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    sh 'echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin'
+                    sh 'docker tag lesnyakapp:latest $DOCKER_USER/lesnyakapp:latest'
+                    sh 'docker push $DOCKER_USER/lesnyakapp:latest'
+                }
             }
         }
     }
